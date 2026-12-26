@@ -248,6 +248,8 @@ details li{margin:4px 0}
 .fixes .small{margin:4px 0 0;font-size:12px}
 #fixList{display:grid;gap:4px}
 .fix{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:10px;padding:4px 4px 4px 10px;border-left:3px solid var(--amber)}
+#ancSec h3.anch{margin-top:14px}
+#pTrade:not(.trade) #ancSec h3.anch{display:none}
 .fix.torn{border-left-color:var(--hot)}
 .fix b{display:block;font-weight:600;font-size:13.5px;line-height:1.2}.fix span{display:block;font-size:12.5px;color:var(--mute);line-height:1.25}
 .fix .btn{min-height:36px;padding:0 10px;font-size:13px}
@@ -291,26 +293,43 @@ details li{margin:4px 0}
   <aside class="ctrl" aria-label="Ship controls">
     <div class="crewbar"><div class="crewinfo"><span id="crewTxt">Watch on deck</span><span class="rest" id="restBar"><i></i></span><span id="restTxt" class="restTxt"></span></div><button class="btn" id="allHands">Call all hands</button></div>
     <nav class="tabs" id="tabs" role="tablist">
-      <button role="tab" data-p="pTrade" id="tabTrade" aria-selected="false" hidden>Port and cargo</button>
+      <button role="tab" data-p="pTrade" id="tabTrade" aria-selected="false">Anchor</button>
       <button role="tab" data-p="pHelm" aria-selected="true">Helm and engine</button>
-      <button role="tab" data-p="pHead" aria-selected="false">Headsails</button>
-      <button role="tab" data-p="pFore" aria-selected="false">Foremast</button>
-      <button role="tab" data-p="pMain" aria-selected="false">Mainmast</button>
-      <button role="tab" data-p="pSpank" aria-selected="false">Spanker and staysails</button>
-      <button role="tab" data-p="pAnc" aria-selected="false">Anchor</button>
+      <button role="tab" data-p="pTrim" aria-selected="false">Sheets and stuns'ls</button>
       <button role="tab" data-p="pSim" aria-selected="false">Sim</button>
     </nav>
 
-    <section class="panel off" id="pTrade" hidden>
-      <h2>Port and cargo <span class="state" id="trWhere">At sea</span></h2>
+    <section class="panel" id="pTrade" hidden>
+      <h2><span id="trTitle">Anchor</span> <span class="state" id="trWhere" hidden>At sea</span></h2>
+      <div id="tradeTop">
       <div class="purse" id="purse"></div>
       <h3>Cargo aboard</h3>
       <div class="cards" id="holdList"></div>
       <div id="portBox"></div>
+      </div>
+      <div id="ancSec">
+      <h3 class="anch">Anchor <span class="state" id="ancState">Stowed</span></h3>
+      <p class="small" id="ancTxt" style="margin-top:0"></p>
+      <div class="lab" style="margin-top:12px"><label for="ancSh">Cable to veer</label><output id="ancShOut"></output></div>
+      <input type="range" id="ancSh" min="2" max="9" step="1" value="4">
+      <div class="row2"><button class="btn go" id="ancLet">Let go</button><button class="btn" id="ancUp">Heave up</button></div>
+      <p class="small">A shackle is 27.5 m of chain. Veer three to five times the depth: short scope pulls the anchor out, and sail set or an engine running ahead can drag it.</p>
+      <details>
+        <summary>How to anchor</summary>
+        <ul>
+          <li>Take in sail on the way in, so you can slow down when you arrive.</li>
+          <li>Come into the anchorage heading into the wind and let her stop. Let go when she is stopped or just starting to drop back.</li>
+          <li>Veer cable as she drifts back, laying the chain along the seabed, until she is brought up: the cable comes taut and she swings head to wind.</li>
+          <li>Stop the engine and watch the anchor holds. To leave, heave up; the windlass pulls her up to the anchor and breaks it out.</li>
+        </ul>
+      </details>
+      </div>
+      <div id="tradeBot">
       <h3>Hull</h3>
       <p class="small" id="hullTxt" style="margin-top:0"></p>
       <button class="btn" id="patchBtn" style="margin-top:6px">Patch the hull</button>
       <p class="small">Goal: make 1,000 gold. Cargo is landed and paid for when you moor at its port. Fuel and spare parts are sold in every port, at different prices; spare parts repair split sails and patch the hull.</p>
+      </div>
     </section>
 
     <section class="panel" id="pHelm">
@@ -339,50 +358,19 @@ details li{margin:4px 0}
       <p class="small">The engine room answers in a few seconds. Water from the propeller over the rudder lets you steer even when stopped: a short kick ahead with the wheel hard over swings the stern. Going astern, the propeller walks the stern to port.</p>
     </section>
 
-    <section class="panel" id="pHead" hidden>
-      <h2>Headsails <span class="state" id="headState">–</span></h2>
-      <div class="mrow">
-        <div class="stack" id="headStack"></div>
-        <div>
-          <div class="lab"><label for="headSet">Headsails set</label><output id="headOut"></output></div>
-          <input type="range" id="headSet" min="0" max="4" step="1" value="2">
-          <h3 style="margin-top:6px">Sheets</h3>
-          <div class="seg" id="headSheet"><button data-v="auto" aria-pressed="true">Trimmed</button><button data-v="port" aria-pressed="false">Held to port</button><button data-v="stbd" aria-pressed="false">Held to starboard</button><button data-v="fly" aria-pressed="false">Let fly</button></div>
-        </div>
-      </div>
+    <section class="panel" id="pTrim" hidden>
+      <h2>Sheets and stuns'ls</h2>
+      <p class="small" style="margin-top:0">Set, take in and brace the other sails on the side view of the ship.</p>
+      <h3>Headsail sheets <span class="state" id="headState" style="margin-left:6px">–</span></h3>
+      <div class="seg" id="headSheet"><button data-v="auto" aria-pressed="true">Trimmed</button><button data-v="port" aria-pressed="false">Held to port</button><button data-v="stbd" aria-pressed="false">Held to starboard</button><button data-v="fly" aria-pressed="false">Let fly</button></div>
       <p class="small">Forward of the hull's pivot, so drawing headsails push the bow away from the wind. Held to the windward side they go aback and shove the bow round, which helps finish a tack.</p>
-    </section>
-
-    <section class="panel" id="pFore" hidden></section>
-    <section class="panel" id="pMain" hidden></section>
-
-    <section class="panel" id="pSpank" hidden>
-      <h2>Spanker <span class="state" id="spankState">–</span></h2>
-      <div class="seg" id="spankMode"><button data-v="0" aria-pressed="false">Brailed in</button><button data-v="1" aria-pressed="true">Spanker</button><button data-v="2" aria-pressed="false">With gaff topsail</button></div>
-      <h3>Spanker sheet</h3>
+      <h3>Spanker sheet <span class="state" id="spankState" style="margin-left:6px">–</span></h3>
       <div class="seg" id="spankSheet"><button data-v="tight" aria-pressed="false">Hauled tight</button><button data-v="auto" aria-pressed="true">Trimmed</button><button data-v="eased" aria-pressed="false">Eased right off</button></div>
       <p class="small">Right aft, so a drawing spanker pushes the stern away and turns her into the wind. Hauled tight it does this hardest; brail it in to bear away.</p>
-      <h3>Staysails between the masts <span class="state" id="stayState" style="margin-left:6px">–</span></h3>
-      <div class="lab"><label for="staySet">Staysails set</label><output id="stayOut"></output></div>
-      <input type="range" id="staySet" min="0" max="6" step="1" value="2">
-    </section>
-
-    <section class="panel" id="pAnc" hidden>
-      <h2>Anchor <span class="state" id="ancState">Stowed</span></h2>
-      <p class="small" id="ancTxt" style="margin-top:0"></p>
-      <div class="lab" style="margin-top:12px"><label for="ancSh">Cable to veer</label><output id="ancShOut"></output></div>
-      <input type="range" id="ancSh" min="2" max="9" step="1" value="4">
-      <div class="row2"><button class="btn go" id="ancLet">Let go</button><button class="btn" id="ancUp">Heave up</button></div>
-      <p class="small">A shackle is 27.5 m of chain. Veer three to five times the depth: short scope pulls the anchor out, and sail set or an engine running ahead can drag it.</p>
-      <details>
-        <summary>How to anchor</summary>
-        <ul>
-          <li>Take in sail on the way in, so you can slow down when you arrive.</li>
-          <li>Come into the anchorage heading into the wind and let her stop. Let go when she is stopped or just starting to drop back.</li>
-          <li>Veer cable as she drifts back, laying the chain along the seabed, until she is brought up: the cable comes taut and she swings head to wind.</li>
-          <li>Stop the engine and watch the anchor holds. To leave, heave up; the windlass pulls her up to the anchor and breaks it out.</li>
-        </ul>
-      </details>
+      <h3>Studding sails <span class="state" id="stunState" style="margin-left:6px">–</span></h3>
+      <div class="stun" id="stunBox"></div>
+      <div class="row2"><button class="btn" id="stunAll">Order all six</button><button class="btn" id="stunNone">Take them all in</button></div>
+      <p class="small">Stuns'ls extend the fore yards outboard for a broad reach or a run, in up to about force 5. Each one goes up from the foredeck, so they are slow to set. They only draw with the wind abaft the beam, and above about 18 knots of apparent wind they tear.</p>
     </section>
 
     <section class="panel" id="pSim" hidden>
@@ -405,7 +393,7 @@ details li{margin:4px 0}
         <summary>How Europa sails here</summary>
         <ul>
           <li><b>Passage:</b> you start moored in one island's harbour with the sails furled. Let go the lines, motor out down the buoyed channel, set sail and cross about six miles to the other island, keeping clear of Mid Rock. Take in sail outside, motor in and come alongside the dashed berth: the tank is refilled once you are all fast.</li>
-          <li><b>Trading voyage:</b> you start alongside in Kittiwake with 100 gold, 40 litres of fuel and four spare parts. Take cargo from each port's mission board (Port and cargo tab) and moor in the destination port to be paid. Rush jobs pay well but nothing if late; fragile goods lose value with every hard knock or heavy heel. The islands are about 18 nm apart, so check the forecast before you sail. Buy fuel and spare parts in port: you need spares to repair split sails and to patch the hull after a collision or grounding. The voyage is saved in this browser.</li>
+          <li><b>Trading voyage:</b> you start alongside in Kittiwake with 100 gold, 40 litres of fuel and four spare parts. Take cargo from each port's mission board (Port and anchor) and moor in the destination port to be paid. Rush jobs pay well but nothing if late; fragile goods lose value with every hard knock or heavy heel. The islands are about 18 nm apart, so check the forecast before you sail. Buy fuel and spare parts in port: you need spares to repair split sails and to patch the hull after a collision or grounding. The voyage is saved in this browser.</li>
           <li><b>Crew fatigue:</b> calling all hands gets more work done at once but tires everyone, and a tired crew works slower. With only the watch on deck, the watch below sleeps and the crew recover, as long as the watch isn't kept busy all the time. Waiting in port rests everyone, and brings a new wind and new work.</li>
           <li><b>Weather:</b> in "Calms to gales" the wind comes in spells of twenty minutes to an hour, anything from a flat calm to a severe gale, and blows gustier the harder it blows. The coach warns you when the forecast shows it rising or dying away: shorten sail before a gale, not in it.</li>
           <li><b>Sails split</b> if you carry them in too much wind, and flogging sails go sooner. Skysails and royals are the first at risk, from about 30 knots of apparent wind; the lower topsails hold the longest. The crew have to get a split sail in, then repair it or bend on a spare, which keeps a team busy for up to an hour and a half.</li>
@@ -1221,39 +1209,12 @@ function fresh(type, keep) {
 }
 
 // ---------- controls ----------
-function mastPanel(key, title) {
-  const p = $(key === 'fore' ? 'pFore' : 'pMain');
-  p.innerHTML = `<h2>${title} <span class="state" id="${key}State">–</span></h2>
-  <div class="mrow"><div class="stack" id="${key}Stack">${[5, 4, 3, 2, 1, 0].map(i => `<button data-i="${i}" aria-pressed="false"></button>`).join('')}</div>
-  <div><div class="lab"><label for="${key}Set">Sails set</label><output id="${key}SetOut"></output></div>
-  <input type="range" id="${key}Set" min="0" max="6" step="1">
-  <p class="small" style="margin-top:0">Sets lower topsail, upper topsail, course, topgallant, royal, skysail in that order. Tap a sail to order just that one; the fill shows how far the crew have got.</p>
-  <div class="lab" style="margin-top:10px"><label for="${key}Brace">Bracing</label><output id="${key}BraceOut"></output></div>
-  <div class="brw"><input type="range" id="${key}Brace" min="-50" max="50" step="1"><i class="mark" id="${key}Mark"></i><i class="yard" id="${key}Yard"></i></div>
-  <div class="ends"><span>Port tack</span><span>Square</span><span>Starboard tack</span></div>
-  <p class="small">The slider is your order; the dark pointer is where the yards are now.<span class="hintline"> The green tick is the best bracing for the wind.</span></p></div></div>${key === 'fore' ? `
-  <h3>Studding sails <span class="state" id="stunState" style="margin-left:6px">–</span></h3>
-  <div class="stun" id="stunBox">${['port', 'stbd'].map(sd => `<div><span>${sd === 'port' ? 'Port' : 'Starboard'}</span><div class="stack">${[2, 1, 0].map(i => `<button data-s="${sd}" data-i="${i}" aria-pressed="false">${STUN[i].n}</button>`).join('')}</div></div>`).join('')}</div>
-  <div class="row2"><button class="btn" id="stunAll">Order all six</button><button class="btn" id="stunNone">Take them all in</button></div>
-  <p class="small">Stuns'ls extend the fore yards outboard for a broad reach or a run, in up to about force 5. Each one goes up from the foredeck, so they are slow to set. They only draw with the wind abaft the beam, and above about 18 knots of apparent wind they tear.</p>` : ''}`;
-  const st = $(key + 'Stack');
-  [...st.children].forEach(b => { const i = +b.dataset.i; b.textContent = SQ[i].n; b.style.width = (54 + i * 9) + '%'; });
-  st.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (S.a[key].tn[i]) return; S.c[key].set[i] = !S.c[key].set[i]; sync(); };
-  if (key === 'fore') {
-    $('stunBox').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b) return; const sd = b.dataset.s, i = +b.dataset.i; if (S.a.stun[sd].tn[i]) return; S.c.stun[sd][i] = !S.c.stun[sd][i]; sync(); };
-    $('stunAll').onclick = () => { for (const sd of ['port', 'stbd']) S.c.stun[sd] = [true, true, true]; sync(); };
-    $('stunNone').onclick = () => { for (const sd of ['port', 'stbd']) S.c.stun[sd] = [false, false, false]; sync(); };
-  }
-  $(key + 'Set').oninput = e => { const n = +e.target.value; S.c[key].set = SQ.map((_, i) => SQ_ORDER.slice(0, n).includes(i)); sync(); };
-  $(key + 'Brace').oninput = e => { S.c[key].brace = +e.target.value; sync(); };
-}
-mastPanel('fore', 'Foremast'); mastPanel('main', 'Mainmast');
-const hs = $('headStack');
-hs.innerHTML = [3, 2, 1, 0].map(i => `<button data-i="${i}" aria-pressed="false" style="width:${60 + i * 12}%">${HEAD[i].n}</button>`).join('');
-hs.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (S.a.head.tn[i]) return; S.c.head.set[i] = !S.c.head.set[i]; sync(); };
-$('headSet').oninput = e => { const n = +e.target.value; S.c.head.set = HEAD.map((_, i) => i < n); sync(); };
-$('staySet').oninput = e => { S.c.stay = +e.target.value; S.c.stayOn = STAYS.map((_, i) => i < S.c.stay); sync(); };
-const segs = {headSheet: v => S.c.head.sheet = v, spankMode: v => S.c.spank.mode = +v, spankSheet: v => S.c.spank.sheet = v, helmMode: v => S.c.helm.mode = v, tSpeed: v => S.speedX = +v, tele: v => S.c.engine = +v, crewX: v => S.crewX = +v, fuelCap: v => { S.fuelCap = +v; S.fuel = +v; }};
+// studding sails: three each side of the fore yards
+$('stunBox').innerHTML = ['port', 'stbd'].map(sd => `<div><span>${sd === 'port' ? 'Port' : 'Starboard'}</span><div class="stack">${[2, 1, 0].map(i => `<button data-s="${sd}" data-i="${i}" aria-pressed="false">${STUN[i].n}</button>`).join('')}</div></div>`).join('');
+$('stunBox').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b) return; const sd = b.dataset.s, i = +b.dataset.i; if (S.a.stun[sd].tn[i]) return; S.c.stun[sd][i] = !S.c.stun[sd][i]; sync(); };
+$('stunAll').onclick = () => { for (const sd of ['port', 'stbd']) S.c.stun[sd] = [true, true, true]; sync(); };
+$('stunNone').onclick = () => { for (const sd of ['port', 'stbd']) S.c.stun[sd] = [false, false, false]; sync(); };
+const segs = {headSheet: v => S.c.head.sheet = v, spankSheet: v => S.c.spank.sheet = v, helmMode: v => S.c.helm.mode = v, tSpeed: v => S.speedX = +v, tele: v => S.c.engine = +v, crewX: v => S.crewX = +v, fuelCap: v => { S.fuelCap = +v; S.fuel = +v; }};
 for (const [id, fn] of Object.entries(segs)) $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; fn(b.dataset.v); sync(); };
 const setCourse = c => { S.c.helm.course = ((Math.round(c) % 360) + 360) % 360; sync(); };
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => setCourse(S.c.helm.course + +b.dataset.c));
@@ -1401,23 +1362,13 @@ function sync() {
   $('pauseT').setAttribute('aria-pressed', paused); $('pauseT').setAttribute('aria-label', paused ? 'Resume' : 'Pause');
   $('pauseT').innerHTML = paused ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l10-6.5z"/></svg>' : '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="3.5" width="4" height="13" rx="1"/><rect x="11.5" y="3.5" width="4" height="13" rx="1"/></svg>';
   for (const key of ['fore', 'main']) {
-    const no = c[key].set.filter(Boolean).length, na = a[key].d.filter(v => v > 0.99).length;
-    $(key + 'Set').value = no;
-    $(key + 'SetOut').textContent = no === na ? `${no} of 6` : `${no} ordered, ${na} set`;
-    $(key + 'Brace').value = c[key].brace;
-    $(key + 'BraceOut').textContent = Math.abs(c[key].brace - a[key].brace) > 1 ? `${braceText(c[key].brace)} ordered · yards ${yardsText(a[key].brace)}` : braceText(c[key].brace);
-    $(key + 'Yard').style.left = (a[key].brace + 50) + '%';
     const K = key === 'fore' ? 'Fore' : 'Main';
     $('rb' + K).value = c[key].brace; $('ry' + K).style.left = (a[key].brace + 50) + '%';
     const ot = Math.abs(c[key].brace) < 3 ? 'square' : `${Math.abs(c[key].brace)}° ${c[key].brace > 0 ? 'stbd' : 'port'}`;
     if ($('rb' + K + 'Out').textContent !== ot) $('rb' + K + 'Out').textContent = ot;
   }
-  const ho = c.head.set.filter(Boolean).length, ha = a.head.d.filter(v => v > 0.99).length;
-  $('headSet').value = ho; $('headOut').textContent = ho === ha ? `${ho} of 4` : `${ho} ordered, ${ha} set`;
-  const sa = a.stay.d.filter(v => v > 0.99).length;
-  const so = STAYS.filter((_, i) => stayOrd(c, i)).length; c.stay = so;
-  $('staySet').value = so; $('stayOut').textContent = so === sa ? (so ? `${so} of 6` : 'none') : `${so} ordered, ${sa} set`;
-  pressed('headSheet', c.head.sheet); pressed('spankMode', c.spank.mode); pressed('spankSheet', c.spank.sheet); pressed('helmMode', c.helm.mode); pressed('tSpeed', S.speedX); pressed('tele', c.engine); pressed('crewX', S.crewX);
+  c.stay = STAYS.filter((_, i) => stayOrd(c, i)).length;
+  pressed('headSheet', c.head.sheet); pressed('spankSheet', c.spank.sheet); pressed('helmMode', c.helm.mode); pressed('tSpeed', S.speedX); pressed('tele', c.engine); pressed('crewX', S.crewX);
   const now = engName(a.engine);
   for (const b of $('tele').children) b.classList.toggle('now', TELE.find(t => t[1] === now)[0] === +b.dataset.v && Math.abs(a.engine) > 0.02);
   $('engNow').textContent = Math.abs(a.engine - c.engine) > 0.02 ? `Engine room answering: ${now.toLowerCase()}, going to ${engName(c.engine).toLowerCase()}.` : c.engine ? `Engine ${now.toLowerCase()}.` : 'Engine stopped.';
@@ -1426,7 +1377,7 @@ function sync() {
   $('rudR').value = c.helm.rudder; $('rudOut').textContent = c.helm.rudder ? `${Math.abs(c.helm.rudder)}° to ${c.helm.rudder < 0 ? 'port' : 'starboard'}` : 'Midships';
   const Z = zoomZ(); $('zoomOut').textContent = chartView ? 'Chart view: fits ship and destination' : `${Z < 1 ? Z.toFixed(2) : Z.toFixed(1)} px per metre`;
   $('zView').textContent = chartView ? 'Ship view' : 'Chart view';
-  for (const m of ['foreMark', 'mainMark', 'rmFore', 'rmMain']) $(m).style.display = $('hints').checked ? '' : 'none';
+  for (const m of ['rmFore', 'rmMain']) $(m).style.display = $('hints').checked ? '' : 'none';
   document.querySelectorAll('.hintline').forEach(e => e.hidden = !$('hints').checked);
   $('lineBox').hidden = !S.moored;
   paintLines();
@@ -1612,14 +1563,8 @@ function paintStates(P) {
     const t = tn === 1 ? `${nm} · split` : tn === 2 ? `${nm} · repair` : nm;
     if (b.textContent !== t) b.textContent = t;
   };
-  for (const key of ['fore', 'main']) {
-    const st = P.masts[key].state, el = $(key + 'State');
-    el.textContent = label[st]; el.className = 'state ' + st;
-    for (const b of $(key + 'Stack').children) { const i = +b.dataset.i; btn(b, S.a[key], i, S.c[key].set[i], st, key + i, SQ[i].n); }
-  }
   const grp = (arr, id) => { const xs = arr.filter(Boolean); const st = !xs.length ? 'none' : xs.some(r => r.state === 'aback') ? 'aback' : xs.every(r => r.state === 'flying') ? 'flying' : xs.some(r => r.state === 'shiver') ? 'shiver' : 'full'; const el = $(id); el.textContent = label[st]; el.className = 'state ' + st; return st; };
-  const hst = grp(P.head, 'headState'); grp(P.stays, 'stayState'); grp(P.spank, 'spankState');
-  for (const b of hs.children) { const i = +b.dataset.i; btn(b, S.a.head, i, S.c.head.set[i], hst, 'h' + i, HEAD[i].n); }
+  grp(P.head, 'headState'); grp(P.spank, 'spankState');
   RIG.paint(P);
   const ust = grp([P.stun.port, P.stun.stbd], 'stunState');
   for (const b of $('stunBox').querySelectorAll('button')) { const sd = b.dataset.s, i = +b.dataset.i, r = P.stun[sd]; btn(b, S.a.stun[sd], i, S.c.stun[sd][i], r ? r.state : 'none', `u${sd[0]}${i}`, STUN[i].n); }
@@ -1643,8 +1588,11 @@ function jobCard(m, mode) {
 }
 function paintTrade() {
   const G = S.game;
-  $('pTrade').classList.toggle('off', !G); $('tabTrade').hidden = !G; $('fuelBox').hidden = !!G;
-  if (!G) { if ($('tabTrade').getAttribute('aria-selected') === 'true') $('tabs').children[1].click(); return; }
+  const ttl = G ? 'Port and anchor' : 'Anchor';
+  $('pTrade').classList.toggle('trade', !!G); $('tradeTop').hidden = $('tradeBot').hidden = !G; $('trWhere').hidden = false; $('fuelBox').hidden = !!G;
+  if (!G) { const as = $('ancState'); if ($('trWhere').textContent !== as.textContent) $('trWhere').textContent = as.textContent; $('trWhere').className = as.className; }
+  if ($('trTitle').textContent !== ttl) { $('trTitle').textContent = ttl; $('tabTrade').textContent = ttl; const cb = document.querySelector('#pTrade .chev'); if (cb) cb.setAttribute('aria-label', `${$('pTrade').classList.contains('shut') ? 'Open' : 'Fold away'} ${ttl}`); }
+  if (!G) return;
   const mp = S.moored ? S.moored.port : null, P = mp != null ? PORTS[mp] : null, crates = G.hold.reduce((t, m) => t + m.crates, 0);
   $('trWhere').textContent = P ? `In ${P.s}` : 'At sea'; $('trWhere').className = 'state' + (P ? ' full' : '');
   setHTML('purse', `<div><span>Gold</span><b>${G.gold}</b></div><div><span>Fuel</span><b>${Math.floor(S.fuel)} / ${S.fuelCap} L</b></div><div><span>Spare parts</span><b>${G.spares}</b></div><div><span>Hull</span><b>${Math.round(G.hull)}%</b></div><div><span>Hold</span><b>${crates} / ${G.cap}</b></div>`);
@@ -2173,7 +2121,7 @@ function anchorAdvice(sog, anySail) {
     const dA = Math.hypot(sh.x - ANCH.x, sh.y - ANCH.y);
     if (dA > 700) return ['info', `The anchorage is ${fmtDist(dA)} away, bearing ${pad3(Math.atan2(ANCH.x - sh.x, ANCH.y - sh.y) / D)}. Shorten sail on the way, so you can stop when you get there.`];
     if (sog > 1.2) return ['info', 'Nearly there: take the way off her. Head into the wind, take in sail or ring astern, and let go when she has stopped or starts to drop back.'];
-    if (dA < ANCH.r) return ['ok', 'Stopped in the anchorage: let go the anchor (Anchor tab).'];
+    if (dA < ANCH.r) return ['ok', 'Stopped in the anchorage: let go the anchor (Anchor).'];
     return ['info', 'Ease her into the dashed circle before you let go.'];
   }
   if (A.st === 'aweigh') return ['info', 'Anchor aweigh: she is free of the bottom while the crew heave it home.'];
@@ -2229,7 +2177,7 @@ function coach(R) {
     const Pm = PORTS[S.moored.port];
     if (S.game) {
       const G = S.game, to = [...new Set(G.hold.map(m => PORTS[m.to].s))];
-      return say('info', to.length ? `Moored in ${Pm.n} with cargo for ${to.join(' and ')}. Buy fuel and spare parts if you need them, then let go the lines (Helm and engine) and take her out.` : `Moored in ${Pm.n}. Take on cargo from the mission board (Port and cargo tab), buy fuel and spare parts, then let go the lines.`);
+      return say('info', to.length ? `Moored in ${Pm.n} with cargo for ${to.join(' and ')}. Buy fuel and spare parts if you need them, then let go the lines (Helm and engine) and take her out.` : `Moored in ${Pm.n}. Take on cargo from the mission board (Port and anchor), buy fuel and spare parts, then let go the lines.`);
     }
     if (S.moored.port === S.dest || S.goalDone) return say('ok', `All fast in ${Pm.n}${S.fuelCap ? ', tank filled' : ''}. Start a new challenge, or let go and sail on.`);
     return say('info', `Moored alongside in ${Pm.n}${S.fuelCap ? ` with ${S.fuel.toFixed(0)} litres in the tank` : ''}. Order sail loosed if you like, then let go the lines (Helm and engine) and take her out.`);
@@ -2257,7 +2205,7 @@ function coach(R) {
   }
   if (S.game) {
     const G = S.game, blk = JOBS.find(j => j.blocked && j.id !== 'patch');
-    if (G.hull < 60 && !G.patch) return say('warn', `Hull damage: ${Math.round(G.hull)}%. She is slower and leaking${G.hull < 35 ? ', and a team is on the pumps' : ''}. Patch it with spare parts (Port and cargo tab).`);
+    if (G.hull < 60 && !G.patch) return say('warn', `Hull damage: ${Math.round(G.hull)}%. She is slower and leaking${G.hull < 35 ? ', and a team is on the pumps' : ''}. Patch it with spare parts (Port and anchor).`);
     if (blk) return say('info', `The ${blk.name.toLowerCase()} is ${blk.stage}: buy spare parts in port.`);
     if (G.patch && G.spares < 1 && G.pp === 0 && G.hull < 100) return say('info', 'Patching has stopped: no spare parts left. Buy more in port.');
   }
@@ -2309,7 +2257,7 @@ function coach(R) {
 function showArrival() {
   const A = S.arrived, G = S.game, P = PORTS[A.port];
   const lines = A.done.map(d => `${d.pay ? '+' + d.pay : 'No'} gold: ${d.crates} crates of ${d.what.toLowerCase()}${d.late ? ' (late)' : ''}${d.dmg > 0.01 ? `, ${Math.round(d.dmg * 100)}% broken` : ''}`);
-  let text = (lines.length ? lines.join('\n') : 'No cargo for this port.') + `\n\nNew work is posted on the mission board, and the chandlery is open (Port and cargo tab).`;
+  let text = (lines.length ? lines.join('\n') : 'No cargo for this port.') + `\n\nNew work is posted on the mission board, and the chandlery is open (Port and anchor).`;
   if (G.gold >= G.goal && !G.won) { G.won = true; text += `\n\nYou've made your fortune: ${G.gold} gold! Keep trading as long as you like.`; }
   showBox(`All fast in ${P.n}`, text, null, 'OK', null, null);
 }
@@ -2362,7 +2310,7 @@ function tick(now) {
     coachT = now; readouts(R); sync(); paintJobs(); coach(R);
     $('clockT').textContent = fmtT(S.t);
     if (now - (S.savedAt || 0) > 5000) { S.savedAt = now; saveGame(); }
-    if ($('hints').checked) { const b = bestBrace(S, R.F); for (const key of ['fore', 'main']) $(key + 'Mark').style.left = (b + 50) + '%'; $('rmFore').style.left = $('rmMain').style.left = (b + 50) + '%'; }
+    if ($('hints').checked) { const b = bestBrace(S, R.F); $('rmFore').style.left = $('rmMain').style.left = (b + 50) + '%'; }
   }
   requestAnimationFrame(tick);
 }
