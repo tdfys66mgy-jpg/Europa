@@ -191,6 +191,12 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--sea);touch-
 .cards{display:grid;gap:6px}
 .card{background:var(--bg);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
 .card b{font-weight:600;font-size:14.5px}
+.pc0{--pc:light-dark(#c62828,#ff7070)}.pc1{--pc:light-dark(#1d5fd1,#74a9ff)}.pc2{--pc:light-dark(#18803d,#52d68a)}
+.card.pc{border-left:5px solid var(--pc);padding-left:10px}
+.dest{color:var(--pc);font-weight:600;white-space:nowrap}
+.dest::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pc);margin-right:5px}
+.grp{margin-top:10px}.grp h4{display:flex;align-items:center;gap:7px;margin:0 0 6px;font:600 14px Inter,sans-serif;color:var(--pc)}
+.grp h4 i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--pc)}
 .card .meta{font-size:13px;color:var(--mute);grid-column:1}
 .card .btn{grid-row:1/span 3;grid-column:2;min-height:40px}
 .tag{display:inline-block;font:600 11.5px Inter,sans-serif;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:1px}
@@ -993,9 +999,9 @@ const GOODS = {
 const portDist = (i, j) => Math.hypot(PORTS[i].entr[0] - PORTS[j].entr[0], PORTS[i].entr[1] - PORTS[j].entr[1]);
 // a port's mission board: cargo pays by distance and size, rush pays more but nothing if late, fragile pays more but knocks cost you
 function makeOffers(S, i, rnd) {
-  const out = [], n = PORTS.length;
-  for (let k = 0; k < 4; k++) {
-    const to = (i + 1 + (k < n - 1 ? k : Math.floor(rnd() * (n - 1)))) % n, nm = portDist(i, to) / NM;
+  const out = [], n = PORTS.length, others = PORTS.map((_, j) => j).filter(j => j !== i);
+  for (let k = 0; k < 10; k++) {
+    const to = k < 6 ? others[k % others.length] : others[Math.floor(rnd() * others.length)], nm = portDist(i, to) / NM;
     const r = rnd(), type = r < 0.5 ? 'cargo' : r < 0.75 ? 'rush' : 'fragile', list = GOODS[type];
     const crates = type === 'rush' ? 3 + Math.round(rnd() * 5) : type === 'fragile' ? 6 + Math.round(rnd() * 8) : 10 + Math.round(rnd() * 16);
     const pay = nm * (3 + crates * 0.3) * (type === 'rush' ? 1.8 : type === 'fragile' ? 1.5 : 1);
@@ -1580,9 +1586,11 @@ function tradeTarget() {
 }
 const hm = t => { t = Math.max(0, Math.round(t / 60)); return t >= 60 ? `${Math.floor(t / 60)} h ${t % 60} min` : `${t} min`; };
 const setHTML = (id, h) => { const el = $(id); if (el._h !== h) { el.innerHTML = h; el._h = h; } };
+// every port has its own colour, used for its cargo and on the charts
+const PCOL = [{n: 'red', fill: '#e5484d', ink: '#a8201a'}, {n: 'blue', fill: '#3d7fe0', ink: '#1d4fa8'}, {n: 'green', fill: '#2fb062', ink: '#136b34'}];
 function jobCard(m, mode) {
-  return `<div class="card"><b>${m.what}${m.type !== 'cargo' ? `<span class="tag ${m.type}">${m.type === 'rush' ? 'Rush' : 'Fragile'}</span>` : ''}</b>
-    <span class="meta">${m.crates} crates to ${PORTS[m.to].n} · ${Math.round(portDist(m.from, m.to) / NM)} nm · pays ${m.pay} gold${m.dmg > 0.01 ? ` · ${Math.round(m.dmg * 100)}% broken` : ''}</span>
+  return `<div class="card pc pc${m.to}"><b>${m.what}${m.type !== 'cargo' ? `<span class="tag ${m.type}">${m.type === 'rush' ? 'Rush' : 'Fragile'}</span>` : ''}</b>
+    <span class="meta"><span class="dest">${PORTS[m.to].s}</span> · ${m.crates} crates · ${Math.round(portDist(m.from, m.to) / NM)} nm · pays ${m.pay} gold${m.dmg > 0.01 ? ` · ${Math.round(m.dmg * 100)}% broken` : ''}</span>
     <span class="meta" data-due="${m.due}" data-type="${m.type}"></span>
     ${mode ? `<button class="btn${mode === 'take' ? ' go' : ''}" data-take="${m.id}"${mode === 'full' ? ' disabled' : ''}>${mode === 'full' ? 'Hold full' : 'Take it'}</button>` : ''}</div>`;
 }
@@ -1600,7 +1608,8 @@ function paintTrade() {
   let h;
   if (P) {
     const bd = G.board[mp] || [], room = Math.floor(S.fuelCap - S.fuel), c10 = Math.ceil(Math.min(10, room) * P.fuel), cf = Math.ceil(room * P.fuel);
-    h = `<h3>Mission board in ${P.s}</h3><div class="cards">${bd.length ? bd.map(m => jobCard(m, crates + m.crates > G.cap ? 'full' : 'take')).join('') : '<p class="small" style="margin:0">No more work posted here for now.</p>'}</div>
+    const grp = PORTS.map((Q, j) => [j, bd.filter(m => m.to === j).sort((a, b) => b.pay - a.pay)]).filter(([, l]) => l.length);
+    h = `<h3>Mission board in ${P.s}</h3>${grp.length ? grp.map(([j, l]) => `<div class="grp pc${j}"><h4><i></i>To ${PORTS[j].s} · ${Math.round(portDist(mp, j) / NM)} nm · ${l.length} job${l.length > 1 ? 's' : ''}</h4><div class="cards">${l.map(m => jobCard(m, crates + m.crates > G.cap ? 'full' : 'take')).join('')}</div></div>`).join('') : '<p class="small" style="margin:0">No more work posted here for now.</p>'}
       <h3>Chandlery in ${P.s}</h3><div class="shop">
       <div class="row"><span>Fuel, ${P.fuel.toFixed(1)} gold a litre</span><button class="btn" data-buy="fuel10"${room < 1 || G.gold < c10 ? ' disabled' : ''}>+${Math.min(10, Math.max(room, 0))} L · ${c10} gold</button><button class="btn" data-buy="fill"${room < 1 || G.gold < cf ? ' disabled' : ''}>Fill up · ${cf} gold</button></div>
       <div class="row"><span>Spare parts, ${P.spare} gold each</span><button class="btn" data-buy="sp1"${G.gold < P.spare ? ' disabled' : ''}>+1 · ${P.spare} gold</button><button class="btn" data-buy="sp5"${G.gold < P.spare * 5 ? ' disabled' : ''}>+5 · ${P.spare * 5} gold</button></div></div>`;
@@ -1875,7 +1884,18 @@ function drawLabels(Z, toS, v) {
   }
   ctx.font = '600 12px Inter, sans-serif'; ctx.textAlign = 'center';
   const lab = (t, x, y, col, dy = 0) => { const p = toS(x, y); ctx.fillStyle = col; ctx.fillText(t, p[0], p[1] + dy); };
-  if (Z <= 2.5) { for (const I of ISLANDS) lab(I.n, I.cx, I.cy, '#4a4232'); if (Z >= 0.09) for (const P of PORTS) lab(P.n, ...fromL(P, 0, QY + Math.max(130, 60 / Z)), '#4a4232'); }
+  const tc = (P, plain) => S.game ? PCOL[P.i].ink : plain;
+  if (Z <= 2.5) {
+    if (S.game) ctx.font = '700 13px Inter, sans-serif';
+    for (const P of PORTS) { const I = ISLANDS[P.isl]; lab(I.n, I.cx, I.cy, tc(P, '#4a4232')); }
+    if (Z >= 0.09) for (const P of PORTS) lab(P.n, ...fromL(P, 0, QY + Math.max(130, 60 / Z)), tc(P, '#4a4232'));
+    ctx.font = '600 12px Inter, sans-serif';
+  }
+  if (S.game && S.moored) for (const P of PORTS) {   // in port: every harbour marked in its colour, to match the mission board
+    const q = toS(...P.entr), r = 7;
+    ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 7); ctx.fillStyle = PCOL[P.i].fill; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+    if (Z < 0.09) { ctx.font = '700 13px Inter, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,30,42,.85)'; ctx.strokeText(P.s, q[0], q[1] - 13); ctx.fillStyle = '#fff'; ctx.fillText(P.s, q[0], q[1] - 13); ctx.font = '600 12px Inter, sans-serif'; }
+  }
   for (const s of SHOALS) if (s.mark ? Z > 0.012 : Z > 0.25 && Z <= 2.5) lab(s.n, s.x, s.y, 'rgba(255,255,255,.85)', s.mark ? Math.max(5, Z * 2) + 16 : Math.max(24, s.r * Z * 0.55));
 }
 function drawTarget(Z, toS, v) {
@@ -1910,10 +1930,11 @@ function chartFrame() {
   const sh = S.ship, pts = [[sh.x, sh.y]];
   if (!(S.dest != null && (S.goalDone || (S.moored && S.moored.port === S.dest)))) pts.push([S.target.x, S.target.y]);
   if (S.dest != null && !S.goalDone) pts.push(PORTS[S.dest].entr);
-  if (S.game && S.dest == null) for (const P of PORTS) pts.push(P.entr);
+  if (S.game && (S.dest == null || S.moored)) for (const P of PORTS) pts.push(P.entr);   // in port: all three, to pick work by colour
   let ax = Infinity, bx = -Infinity, ay = Infinity, by = -Infinity;
   for (const p of pts) { ax = Math.min(ax, p[0]); bx = Math.max(bx, p[0]); ay = Math.min(ay, p[1]); by = Math.max(by, p[1]); }
-  return {c: [(ax + bx) / 2, (ay + by) / 2], Z: clamp(Math.min(W / (Math.max(bx - ax, 300) * 1.2 + 500), H / (Math.max(by - ay, 300) * 1.2 + 500)), 0.008, 8)};
+  const pad = S.game && S.moored ? 1.75 : 1.2;   // with every port in view, keep them clear of the dial and minimap in the corners
+  return {c: [(ax + bx) / 2, (ay + by) / 2], Z: clamp(Math.min(W / (Math.max(bx - ax, 300) * pad + 500), H / (Math.max(by - ay, 300) * pad + 500)), 0.003, 8)};
 }
 function drawLines(Z, toS) {
   const sh = S.ship, F = R.F;
@@ -2046,7 +2067,8 @@ function minimap() {
     if (Math.hypot(I.cx - mx, I.cy - my) > span + I.R0 + 800) continue;
     ctx.beginPath();
     for (let j = 0; j <= 96; j++) { const th = j / 96 * 2 * Math.PI, r = islandR(I, th), q = m(I.cx + Math.sin(th) * r, I.cy + Math.cos(th) * r); j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
-    ctx.closePath(); ctx.fillStyle = 'rgba(196,182,140,.9)'; ctx.fill();
+    const pi = PORTS.findIndex(P => P.isl === ISLANDS.indexOf(I));
+    ctx.closePath(); ctx.fillStyle = S.game && S.moored && pi >= 0 ? PCOL[pi].fill : 'rgba(196,182,140,.9)'; ctx.fill();
   }
   ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.beginPath();
   S.track.forEach((p, i) => { const q = m(p[0], p[1]); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
